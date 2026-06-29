@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Footballer Workout Plan</title>
+<style>
+  :root {
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --green-dark: #14532d;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --blue-dark: #1e3a8a;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --surface: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --light: #f1f5f9;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    padding: 56px 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(37,99,235,0.18);
+    top: -60px; right: -40px;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(22,163,74,0.14);
+    bottom: -30px; left: 10px;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(22,163,74,0.2);
+    border: 1px solid rgba(22,163,74,0.4);
+    color: #4ade80;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    color: #fff;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-sub {
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    position: relative;
+    z-index: 1;
+  }
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 8px 12px;
+    flex: 1;
+    text-align: center;
+  }
+  .stat-pill .val { color: #fff; font-size: 15px; font-weight: 600; }
+  .stat-pill .lbl { color: rgba(255,255,255,0.5); font-size: 10px; margin-top: 1px; }
+
+  /* DAY SELECTOR */
+  .day-scroll-wrap {
+    padding: 16px 0 0;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .day-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 16px 14px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .day-scroll::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    min-width: 60px;
+  }
+  .day-btn .day-name { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .day-btn .day-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+  .day-btn .day-type { font-size: 9px; font-weight: 600; color: var(--muted); }
+  .day-btn.gym { border-color: #bfdbfe; }
+  .day-btn.gym .day-dot { background: var(--blue); }
+  .day-btn.gym.active { background: var(--blue-light); border-color: var(--blue); }
+  .day-btn.gym.active .day-name, .day-btn.gym.active .day-type { color: var(--blue-dark); }
+  .day-btn.park { border-color: #bbf7d0; }
+  .day-btn.park .day-dot { background: var(--green); }
+  .day-btn.park.active { background: var(--green-light); border-color: var(--green); }
+  .day-btn.park.active .day-name, .day-btn.park.active .day-type { color: var(--green-dark); }
+
+  /* CONTENT */
+  .content { padding: 0 16px; }
+  .day-panel { display: none; padding-top: 18px; }
+  .day-panel.active { display: block; }
+
+  .day-hero {
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .day-hero.gym { background: var(--blue-light); }
+  .day-hero.park { background: var(--green-light); }
+  .hero-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .day-hero.gym .hero-icon { background: #2563eb22; }
+  .day-hero.park .hero-icon { background: #16a34a22; }
+  .hero-title { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .day-hero.gym .hero-title { color: var(--blue-dark); }
+  .day-hero.park .hero-title { color: var(--green-dark); }
+  .hero-sub { font-size: 12px; margin-top: 3px; color: var(--muted); line-height: 1.4; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 18px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* EXERCISE CARD */
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .ex-num {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ex-num.blue { background: var(--blue-light); color: var(--blue-dark); }
+  .ex-num.green { background: var(--green-light); color: var(--green-dark); }
+  .ex-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .ex-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .ex-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .ex-tag.sets { background: #f1f5f9; color: #475569; }
+  .ex-tag.reps { background: #f1f5f9; color: #475569; }
+  .ex-detail { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* TIP BOX */
+  .tip-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 6px;
+    margin-bottom: 6px;
+  }
+  .tip-box .tip-head {
+    font-size: 11px;
+    font-weight: 700;
+    color: #92400e;
+    letter-spacing: .3px;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tip-box .tip-text {
+    font-size: 13px;
+    color: #78350f;
+    line-height: 1.6;
+  }
+
+  /* REST DAY */
+  .rest-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px 20px;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .rest-emoji { font-size: 48px; margin-bottom: 14px; }
+  .rest-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .rest-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .rest-list {
+    margin-top: 18px;
+    text-align: left;
+    background: var(--light);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .rest-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+  .rest-item:last-child { border-bottom: none; }
+  .rest-item span { color: var(--green); font-size: 16px; }
+
+  /* PROGRESS TRACKER */
+  .tracker-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 6px;
+  }
+  .tracker-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+  .tracker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .tracker-label { font-size: 11px; color: var(--muted); width: 60px; flex-shrink: 0; }
+  .tracker-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: var(--light);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .tracker-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--green);
+    transition: width 0.8s ease;
+  }
+  .tracker-val { font-size: 11px; font-weight: 600; color: var(--text); width: 36px; text-align: right; }
+
+  /* WEEKLY OVERVIEW CHIPS */
+  .week-overview {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 18px;
+    margin-top: 16px;
+  }
+  .week-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+  }
+  .week-chip .wc-day { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .week-chip .wc-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .week-chip.gym .wc-dot { background: var(--blue); }
+  .week-chip.park .wc-dot { background: var(--green); }
+  .week-chip .wc-lbl { font-size: 8px; font-weight: 600; color: var(--muted); }
+  .week-chip.gym.active-chip { background: var(--blue-light); border-color: var(--blue); }
+  .week-chip.park.active-chip { background: var(--green-light); border-color: var(--green); }
+  .week-chip.gym.active-chip .wc-day { color: var(--blue-dark); }
+  .week-chip.park.active-chip .wc-day { color: var(--green-dark); }
+
+  /* BOTTOM SAFE AREA */
+  .safe-bottom { height: env(safe-area-inset-bottom, 20px); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-badge">⚽ Footballer physique</div>
+  <h1>Your 6-Day Plan</h1>
+  <p class="header-sub">Lean · Athletic · Strong — like Messi</p>
+  <div class="stats-row">
+    <div class="stat-pill"><div class="val">83 kg</div><div class="lbl">Current</div></div>
+    <div class="stat-pill"><div class="val">5'4"</div><div class="lbl">Height</div></div>
+    <div class="stat-pill"><div class="val">3+3</div><div class="lbl">Gym + Park</div></div>
+    <div class="stat-pill"><div class="val">6 days</div><div class="lbl">Per week</div></div>
+  </div>
+</div>
+
+<!-- DAY SELECTOR -->
+<div class="day-scroll-wrap">
+  <div class="day-scroll">
+    <button class="day-btn gym active" onclick="switchDay(0, this)">
+      <span class="day-name">Mon</span>
+      <span class="day-dot"></span>
+      <span class="day-type">Gym</span>
+    </button>
+    <button class="day-btn park" onclick="switchDay(1, this)">
+      <span class="day-name">Tue</span>
+      <span class="day-dot"></span>
+      <span class="day-type">Park</span>
+    </button>
+    <button class="day-btn gym" onclick="switchDay(2, this)">
+      <span class="day-name">Wed</span>
+      <span class="day-dot"></span>
+      <span class="day-type">Gym</span>
+    </button>
+    <button class="day-btn park" onclick="switchDay(3, this)">
+      <span class="day-name">Thu</span>
+      <span class="day-dot"></span>
+      <span class="day-type">Park</span>
+    </button>
+    <button class="day-btn gym" onclick="switchDay(4, this)">
+      <span class="day-name">Fri</span>
+      <span class="day-dot"></span>
+      <span class="day-type">Gym</span>
+    </button>
+    <button class="day-btn park" onclick="switchDay(5, this)">
+      <span class="day-name">Sat</span>
+      <span class="day-dot"></span>
+      <span class="day-type">Park</span>
+    </button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- MONDAY -->
+  <div class="day-panel active" id="day-0">
+    <div class="day-hero gym">
+      <div class="hero-icon">🏋️</div>
+      <div>
+        <div class="hero-title">Monday — Gym</div>
+        <div class="hero-sub">Lower body strength + core<br>Zero wide-shoulder lifting today</div>
+      </div>
+    </div>
+
+    <div class="section-label">Warm-up · 8 min</div>
+    <div class="ex-card">
+      <div class="ex-num blue">W</div>
+      <div>
+        <div class="ex-name">Jump rope or treadmill jog</div>
+        <div class="ex-meta"><span class="ex-tag sets">5 min</span></div>
+        <div class="ex-detail">Light pace, gets the heart rate up before lifting</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">W</div>
+      <div>
+        <div class="ex-name">Hip circles + leg swings</div>
+        <div class="ex-meta"><span class="ex-tag sets">10 reps</span><span class="ex-tag reps">each side</span></div>
+        <div class="ex-detail">Mobility prep for lower body work</div>
+      </div>
+    </div>
+
+    <div class="section-label">Main workout · 40 min</div>
+    <div class="ex-card">
+      <div class="ex-num blue">1</div>
+      <div>
+        <div class="ex-name">Goblet squat</div>
+        <div class="ex-meta"><span class="ex-tag sets">4 sets</span><span class="ex-tag reps">12 reps</span></div>
+        <div class="ex-detail">Light-to-moderate dumbbell. Builds quad strength without adding body width.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">2</div>
+      <div>
+        <div class="ex-name">Romanian deadlift (RDL)</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">10 reps</span></div>
+        <div class="ex-detail">Dumbbell. Hamstrings and glutes like a sprinter — this is what gives that lean athletic look.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">3</div>
+      <div>
+        <div class="ex-name">Walking lunges</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">12 each leg</span></div>
+        <div class="ex-detail">Bodyweight or light dumbbells. Great for single-leg balance footballers need.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">4</div>
+      <div>
+        <div class="ex-name">Calf raises</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">20 reps</span></div>
+        <div class="ex-detail">Single leg if possible. Builds the lower leg definition every footballer has.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">5</div>
+      <div>
+        <div class="ex-name">Plank hold</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">45 sec</span></div>
+        <div class="ex-detail">Keep hips level, no sagging. This is your core stability base.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">6</div>
+      <div>
+        <div class="ex-name">Bicycle crunches</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">20 reps</span></div>
+        <div class="ex-detail">Slow and controlled. Rotational core — important for change of direction.</div>
+      </div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-head">💡 Why no chest or shoulder pressing today</div>
+      <div class="tip-text">Monday is all legs and core. Zero upper body mass work. This directly addresses your mum's concern — heavy bench press and overhead press are what cause wide shoulders and a bulky look. We avoid those.</div>
+    </div>
+  </div>
+
+  <!-- TUESDAY -->
+  <div class="day-panel" id="day-1">
+    <div class="day-hero park">
+      <div class="hero-icon">🏃</div>
+      <div>
+        <div class="hero-title">Tuesday — Park</div>
+        <div class="hero-sub">Cardio + agility<br>Build the Messi engine</div>
+      </div>
+    </div>
+
+    <div class="section-label">Warm-up · 5 min</div>
+    <div class="ex-card">
+      <div class="ex-num green">W</div>
+      <div>
+        <div class="ex-name">Light jog around the park</div>
+        <div class="ex-meta"><span class="ex-tag sets">5 min</span></div>
+        <div class="ex-detail">Easy pace — not sprinting yet. Just get the body warm.</div>
+      </div>
+    </div>
+
+    <div class="section-label">Main session · 40 min</div>
+    <div class="ex-card">
+      <div class="ex-num green">1</div>
+      <div>
+        <div class="ex-name">Sprint intervals</div>
+        <div class="ex-meta"><span class="ex-tag sets">8 rounds</span><span class="ex-tag reps">30s sprint / 60s walk</span></div>
+        <div class="ex-detail">The #1 footballer cardio drill. Burns fat, builds speed, shreds the legs — no bulk possible from this.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">2</div>
+      <div>
+        <div class="ex-name">Shuttle runs</div>
+        <div class="ex-meta"><span class="ex-tag sets">6 rounds</span><span class="ex-tag reps">10m apart</span></div>
+        <div class="ex-detail">Mark two spots 10m apart, sprint between them. Change-of-direction and acceleration.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">3</div>
+      <div>
+        <div class="ex-name">Lateral shuffle</div>
+        <div class="ex-meta"><span class="ex-tag sets">4 sets</span><span class="ex-tag reps">20 sec each way</span></div>
+        <div class="ex-detail">Side-to-side shuffle. This is how footballers defend — works the inner thighs and hip abductors.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">4</div>
+      <div>
+        <div class="ex-name">Broad jumps</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">8 reps</span></div>
+        <div class="ex-detail">Jump as far forward as possible from standing. Explosive power from stationary position.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">5</div>
+      <div>
+        <div class="ex-name">Steady jog cool-down</div>
+        <div class="ex-meta"><span class="ex-tag sets">10 min</span></div>
+        <div class="ex-detail">Easy pace to bring heart rate down. Don't skip this — it speeds up recovery.</div>
+      </div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-head">💡 Sprint intervals explained</div>
+      <div class="tip-text">Professional footballers run 10–13 km per match and sprint 40–60 times. Interval training is exactly how they build this capacity. It strips body fat while building a fast, lean physique — no bulk is possible from cardio.</div>
+    </div>
+  </div>
+
+  <!-- WEDNESDAY -->
+  <div class="day-panel" id="day-2">
+    <div class="day-hero gym">
+      <div class="hero-icon">💪</div>
+      <div>
+        <div class="hero-title">Wednesday — Gym</div>
+        <div class="hero-sub">Full body functional<br>Light weights, high reps = definition not mass</div>
+      </div>
+    </div>
+
+    <div class="section-label">Warm-up · 8 min</div>
+    <div class="ex-card">
+      <div class="ex-num blue">W</div>
+      <div>
+        <div class="ex-name">Rowing machine or stationary bike</div>
+        <div class="ex-meta"><span class="ex-tag sets">8 min</span><span class="ex-tag reps">moderate effort</span></div>
+        <div class="ex-detail">Full body warm-up before functional work</div>
+      </div>
+    </div>
+
+    <div class="section-label">Main workout · 40 min</div>
+    <div class="ex-card">
+      <div class="ex-num blue">1</div>
+      <div>
+        <div class="ex-name">Push-ups</div>
+        <div class="ex-meta"><span class="ex-tag sets">4 sets</span><span class="ex-tag reps">15 reps</span></div>
+        <div class="ex-detail">Bodyweight only. Lean chest and triceps — doesn't cause wide shoulders like bench press does.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">2</div>
+      <div>
+        <div class="ex-name">One-arm dumbbell row</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">12 reps each</span></div>
+        <div class="ex-detail">Back strength without making traps and upper back blow up. Keep elbow close to body.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">3</div>
+      <div>
+        <div class="ex-name">Dumbbell shoulder press — LIGHT</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">12 reps</span></div>
+        <div class="ex-detail">⚠️ Use 5–8 kg max. Tones and defines shoulders without adding width. Heavier = wider shoulders.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">4</div>
+      <div>
+        <div class="ex-name">Step-ups with knee drive</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">10 each leg</span></div>
+        <div class="ex-detail">Use a box or bench. Drive knee up high at the top. Glutes, hip flexors, balance.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">5</div>
+      <div>
+        <div class="ex-name">Dead bug</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">10 each side</span></div>
+        <div class="ex-detail">Lie on back, arms up, lower opposite arm and leg slowly. Deep core stability — what prevents injuries on the pitch.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">6</div>
+      <div>
+        <div class="ex-name">Side plank</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">30 sec each side</span></div>
+        <div class="ex-detail">Oblique strength. Builds the diagonal core line without any width.</div>
+      </div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-head">💡 The weight rule for staying lean</div>
+      <div class="tip-text">12–15 reps at moderate weight = definition and tone. 4–6 reps at heavy weight = mass and size. Always stay in the higher rep range on upper body to avoid bulk. Legs can handle more weight as they're naturally bigger muscles.</div>
+    </div>
+  </div>
+
+  <!-- THURSDAY -->
+  <div class="day-panel" id="day-3">
+    <div class="day-hero park">
+      <div class="hero-icon">⚡</div>
+      <div>
+        <div class="hero-title">Thursday — Park</div>
+        <div class="hero-sub">Endurance + explosive power<br>90-minute match fitness base</div>
+      </div>
+    </div>
+
+    <div class="section-label">Warm-up · 5 min</div>
+    <div class="ex-card">
+      <div class="ex-num green">W</div>
+      <div>
+        <div class="ex-name">Dynamic stretches + light jog</div>
+        <div class="ex-meta"><span class="ex-tag sets">5 min</span></div>
+        <div class="ex-detail">High knees, butt kicks, arm circles — full body activation</div>
+      </div>
+    </div>
+
+    <div class="section-label">Main session · 45 min</div>
+    <div class="ex-card">
+      <div class="ex-num green">1</div>
+      <div>
+        <div class="ex-name">Long steady run</div>
+        <div class="ex-meta"><span class="ex-tag sets">20–25 min</span><span class="ex-tag reps">conversational pace</span></div>
+        <div class="ex-detail">You should be able to talk while running. This builds aerobic base — the engine that keeps you going in the 2nd half. Week 1: 20 min → Week 4: 30 min.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">2</div>
+      <div>
+        <div class="ex-name">Plyometric jumps</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">10 squat + 8 split jumps</span></div>
+        <div class="ex-detail">Squat jump: jump out of a squat. Split jump: lunge position, jump and switch legs. Pure explosive power.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">3</div>
+      <div>
+        <div class="ex-name">Bear crawls</div>
+        <div class="ex-meta"><span class="ex-tag sets">4 sets</span><span class="ex-tag reps">20 metres</span></div>
+        <div class="ex-detail">On all fours, knees hovering 5cm above ground, crawl forward. Full body coordination, no weights needed — brutal for the core.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">4</div>
+      <div>
+        <div class="ex-name">Park bench tricep dips</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">15 reps</span></div>
+        <div class="ex-detail">Hands on bench behind you, lower down and push up. Arm strength using what's around you in the park.</div>
+      </div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-head">💡 Build the run each week</div>
+      <div class="tip-text">Week 1: 20 min · Week 2: 22 min · Week 3: 25 min · Week 4: 27 min · Week 5: 30 min. This is how you build stamina progressively without burning out. Don't skip ahead.</div>
+    </div>
+  </div>
+
+  <!-- FRIDAY -->
+  <div class="day-panel" id="day-4">
+    <div class="day-hero gym">
+      <div class="hero-icon">🦵</div>
+      <div>
+        <div class="hero-title">Friday — Gym</div>
+        <div class="hero-sub">Lower body power + core<br>Glutes and legs only — no upper body</div>
+      </div>
+    </div>
+
+    <div class="section-label">Warm-up · 8 min</div>
+    <div class="ex-card">
+      <div class="ex-num blue">W</div>
+      <div>
+        <div class="ex-name">Treadmill incline walk</div>
+        <div class="ex-meta"><span class="ex-tag sets">8 min</span><span class="ex-tag reps">6–8% incline</span></div>
+        <div class="ex-detail">Wakes up glutes and calves before the main session</div>
+      </div>
+    </div>
+
+    <div class="section-label">Main workout · 40 min</div>
+    <div class="ex-card">
+      <div class="ex-num blue">1</div>
+      <div>
+        <div class="ex-name">Bulgarian split squat</div>
+        <div class="ex-meta"><span class="ex-tag sets">4 sets</span><span class="ex-tag reps">8 each leg</span></div>
+        <div class="ex-detail">Rear foot on bench behind you, squat on front leg. One of the hardest exercises — builds single-leg strength like a striker planting to shoot.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">2</div>
+      <div>
+        <div class="ex-name">Leg press (moderate weight)</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">15 reps</span></div>
+        <div class="ex-detail">Feet high and wide on the platform — this hits glutes more than quads. Don't lock knees at the top.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">3</div>
+      <div>
+        <div class="ex-name">Hip thrust</div>
+        <div class="ex-meta"><span class="ex-tag sets">4 sets</span><span class="ex-tag reps">12 reps</span></div>
+        <div class="ex-detail">Upper back on bench, weight on hips, drive hips up and squeeze glutes at the top. The #1 exercise for sprint speed and acceleration.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">4</div>
+      <div>
+        <div class="ex-name">Hanging knee raises</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">12 reps</span></div>
+        <div class="ex-detail">Hang from pull-up bar, raise knees to chest. Lower abs and hip flexors — great for kicking power and sprinting mechanics.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num blue">5</div>
+      <div>
+        <div class="ex-name">Russian twists</div>
+        <div class="ex-meta"><span class="ex-tag sets">3 sets</span><span class="ex-tag reps">20 reps</span></div>
+        <div class="ex-detail">Light plate (5 kg) or bodyweight. Sit up at 45°, rotate side to side. Rotational core strength.</div>
+      </div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-head">💡 Why hip thrusts matter</div>
+      <div class="tip-text">Messi's famous acceleration — that burst from 0 to sprint in two steps — comes from glute power, not just quad size. Hip thrusts train exactly this. And unlike squats, they add zero shoulder or chest width. All the power, none of the bulk look.</div>
+    </div>
+  </div>
+
+  <!-- SATURDAY -->
+  <div class="day-panel" id="day-5">
+    <div class="day-hero park">
+      <div class="hero-icon">🌿</div>
+      <div>
+        <div class="hero-title">Saturday — Park</div>
+        <div class="hero-sub">Active recovery + movement<br>Keep it easy — let the body adapt</div>
+      </div>
+    </div>
+
+    <div class="section-label">Light session · 40 min</div>
+    <div class="ex-card">
+      <div class="ex-num green">1</div>
+      <div>
+        <div class="ex-name">Easy jog or brisk walk</div>
+        <div class="ex-meta"><span class="ex-tag sets">15–20 min</span><span class="ex-tag reps">no intensity</span></div>
+        <div class="ex-detail">Flush out soreness from the week. No sprinting, no push.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">2</div>
+      <div>
+        <div class="ex-name">Full body stretching</div>
+        <div class="ex-meta"><span class="ex-tag sets">2 min each</span></div>
+        <div class="ex-detail">Hip flexors · hamstrings · quads · chest · shoulders. Hold each stretch — don't bounce.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">3</div>
+      <div>
+        <div class="ex-name">Bodyweight flow</div>
+        <div class="ex-meta"><span class="ex-tag sets">5 rounds</span><span class="ex-tag reps">easy pace</span></div>
+        <div class="ex-detail">10 push-ups + 10 bodyweight squats + 10 mountain climbers. Nice and easy — just keep moving.</div>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-num green">4</div>
+      <div>
+        <div class="ex-name">Balance + coordination</div>
+        <div class="ex-meta"><span class="ex-tag sets">30 sec each leg</span></div>
+        <div class="ex-detail">Stand on one leg, draw the alphabet with the raised foot. Elite footballers do this every single day for ankle stability and body control.</div>
+      </div>
+    </div>
+
+    <div class="rest-card">
+      <div class="rest-emoji">😴</div>
+      <div class="rest-title">Sunday = Full Rest Day</div>
+      <div class="rest-desc">Recovery is when your body actually gets leaner and stronger. Your muscles rebuild, hormones reset, and energy restores. Skipping rest is the #1 reason people stop seeing results.</div>
+      <div class="rest-list">
+        <div class="rest-item"><span>✓</span> Sleep 7–9 hours — growth hormone peaks during deep sleep</div>
+        <div class="rest-item"><span>✓</span> Eat protein at every meal — chicken, eggs, dal, paneer, curd</div>
+        <div class="rest-item"><span>✓</span> Drink 3–4 litres of water throughout the day</div>
+        <div class="rest-item"><span>✓</span> Light walk is fine — no structured training</div>
+        <div class="rest-item"><span>✓</span> Cut sugary drinks and packaged snacks this week</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-head">💡 What to expect over 8 weeks</div>
+      <div class="tip-text">Week 1–2: Better sleep, more energy. Week 3–4: Noticeable stamina improvement, leaner legs. Week 5–6: Visible core definition starting. Week 7–8: Athletic posture, lean body, running feels easy. Your mum will notice — but in the good way this time.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="safe-bottom"></div>
+
+<script>
+  function switchDay(idx, btn) {
+    document.querySelectorAll('.day-panel').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+    document.querySelectorAll('.day-btn').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Auto-select today's day (Mon=0, Tue=1 ... Sat=5, Sun=rest)
+  const dayMap = {1:0, 2:1, 3:2, 4:3, 5:4, 6:5};
+  const today = new Date().getDay();
+  if (dayMap[today] !== undefined) {
+    const btns = document.querySelectorAll('.day-btn');
+    btns.forEach(b => b.classList.remove('active'));
+    btns[dayMap[today]].classList.add('active');
+    document.querySelectorAll('.day-panel').forEach((p, i) => {
+      p.classList.toggle('active', i === dayMap[today]);
+    });
+  }
+</script>
+
+</body>
+</html>
